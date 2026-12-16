@@ -364,6 +364,9 @@ const G = { token: null, exp: 0, email: localStorage.getItem("cockpit.email") ||
 try { const s = JSON.parse(localStorage.getItem("cockpit.tok")); if (s && s.exp > Date.now()) { G.token = s.t; G.exp = s.exp; } } catch (e) {}
 const keepTok = () => { try { localStorage.setItem("cockpit.tok", JSON.stringify({ t: G.token, exp: G.exp })); } catch (e) {} };
 const signedBefore = () => !!localStorage.getItem("cockpit.signed");
+const NEED = ["https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/drive.appdata"];
+let partial = localStorage.getItem("cockpit.partial") === "1";
+const setPartial = v => { partial = v; if (v) localStorage.setItem("cockpit.partial", "1"); else localStorage.removeItem("cockpit.partial"); };
 const tokenOk = () => !!(G.token && Date.now() < G.exp);
 function gInit() {
   if (G.client) return true;
@@ -371,7 +374,7 @@ function gInit() {
   G.client = google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: SCOPES, callback: () => {} });
   return true;
 }
-function gSignIn(interactive) {
+function gSignIn(interactive, force) {
   if (!CLIENT_ID) return Promise.reject({ code: "no_client" });
   if (!gInit()) return Promise.reject({ code: "server_unavailable" });
   G.lastTry = Date.now();
@@ -379,11 +382,13 @@ function gSignIn(interactive) {
     G.client.callback = r => {
       if (r.error) return rej({ code: "needs_reauth", message: r.error });
       G.token = r.access_token; G.exp = Date.now() + ((+r.expires_in || 3600) - 60) * 1000;
-      localStorage.setItem("cockpit.signed", "1"); keepTok(); res(G.token);
+      localStorage.setItem("cockpit.signed", "1"); keepTok();
+      let all = true; try { all = google.accounts.oauth2.hasGrantedAllScopes(r, ...NEED); } catch (e) {}
+      setPartial(!all); res(G.token);
       if (!G.email) fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + G.token } }).then(x => x.json()).then(u => { if (u.email) { G.email = u.email; localStorage.setItem("cockpit.email", u.email); setSync(); } }).catch(() => {});
     };
     G.client.error_callback = e => rej({ code: interactive ? "needs_reauth" : "not_signed_in", message: e && e.type });
-    G.client.requestAccessToken({ prompt: interactive && !signedBefore() ? "consent" : "", login_hint: G.email || undefined });
+    G.client.requestAccessToken({ prompt: force || (interactive && !signedBefore()) ? "consent" : "", login_hint: G.email || undefined });
   });
 }
 async function token(interactive) {
@@ -398,6 +403,7 @@ async function gfetch(url, opt = {}, interactive = false) {
   try { r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: "Bearer " + t } }); }
   catch (e) { throw { code: "server_unavailable", retryable: true }; }
   if (r.status === 401) { G.token = null; G.exp = 0; localStorage.removeItem("cockpit.tok"); throw { code: "needs_reauth" }; }
+  if (r.status === 403) { let m = ""; try { m = (await r.clone().json()).error.message || ""; } catch (e) {} if (/insufficient|scope/i.test(m)) { setPartial(true); throw { code: "missing_scope" }; } }
   if (!r.ok) { let m = ""; try { m = (await r.json()).error.message; } catch (e) {} throw { code: r.status >= 500 ? "server_unavailable" : "tool_error", message: m || "HTTP " + r.status }; }
   return r.status === 204 ? {} : r.json();
 }
@@ -480,8 +486,9 @@ const Backend = {
   async updateEvent(i) { return gfetch(calUrl(i.calendarId, "/" + encodeURIComponent(i.eventId)), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(evBody(i, true)) }, true); },
   async deleteEvent(cal, id) { return gfetch(calUrl(cal, "/" + encodeURIComponent(id)), { method: "DELETE" }, true); },
   async refresh() { if (CLIENT_ID && tokenOk()) { try { await sync(false); } catch (e) {} } },
-  connect() { return gSignIn(true).then(() => sync(false)); },
-  signOut() { try { if (G.token && window.google) google.accounts.oauth2.revoke(G.token, () => {}); } catch (e) {} G.token = null; G.exp = 0; fileId = null; ["cockpit.tok", "cockpit.signed", "cockpit.email"].forEach(k => localStorage.removeItem(k)); G.email = ""; },
+  connect() { return gSignIn(true, partial).then(() => { if (partial) throw { code: "missing_scope" }; return sync(false); }); },
+  needsScopes: () => partial,
+  signOut() { try { if (G.token && window.google) google.accounts.oauth2.revoke(G.token, () => {}); } catch (e) {} G.token = null; G.exp = 0; fileId = null; setPartial(false); ["cockpit.tok", "cockpit.signed", "cockpit.email"].forEach(k => localStorage.removeItem(k)); G.email = ""; },
   signedIn: () => tokenOk(),
   configured: () => !!CLIENT_ID,
   account: () => G.email,
@@ -551,6 +558,7 @@ const ERR = {
   needs_reauth: () => `L'accesso a Google è stato revocato o non è valido: tocca "Collega Google".`,
   not_signed_in: () => `Collega il tuo account Google per vedere gli appuntamenti e sincronizzare Cockpit tra PC e telefono.`,
   expired: () => `Per sicurezza Google chiede di ricollegarsi ogni ora: tocca "Ricollega Google".`,
+  missing_scope: () => `Cockpit non ha il permesso di usare il tuo calendario o di salvare su Drive. Tocca "Ridai i permessi" e nella schermata di Google spunta TUTTE le caselle.`,
   no_client: () => `Google non è configurato in questa copia di Cockpit (manca l'ID client in config.js).`,
   server_not_connected: s => `${s} non è collegato: controlla claude.ai → Impostazioni → Connettori.`,
   selection_required: s => `Hai più connettori ${s}: scegli quale usare nella richiesta di Claude.`,
@@ -621,6 +629,7 @@ function setSync(msg) {
   const el = $("sync");
   if (msg) { el.textContent = msg; return; }
   const acc = !Backend.configured() ? " · solo su questo dispositivo"
+    : Backend.needsScopes() ? ` · <button type="button" data-act="signin">Ridai i permessi a Google</button>`
     : Backend.signedIn() ? ` · ${esc(Backend.account() || "Google collegato")} <button type="button" data-act="signout">Esci</button>`
     : ` · <button type="button" data-act="signin">${localStorage.getItem("cockpit.signed") ? "Ricollega Google" : "Collega Google"}</button>`;
   el.innerHTML = (lastSync ? "Aggiornato alle " + time(new Date(lastSync)) : "Attività salvate in Cockpit") + acc;
@@ -686,7 +695,7 @@ function render() {
   const q = $("q"); if (q) q.value = search;
   $("themeSel").innerHTML = Object.entries(THEMES).map(([id, t]) => `<option value="${id}" ${id === cfg.theme ? "selected" : ""}>Tema: ${esc(t.name)}</option>`).join("");
 }
-const errBox = m => m ? `<div class="err">${esc(m)} <button type="button" data-act="retry">${Backend.signedIn() || !Backend.configured() ? "Riprova" : localStorage.getItem("cockpit.signed") ? "Ricollega Google" : "Collega Google"}</button></div>` : "";
+const errBox = m => m ? `<div class="err">${esc(m)} <button type="button" data-act="retry">${Backend.needsScopes() ? "Ridai i permessi" : Backend.signedIn() || !Backend.configured() ? "Riprova" : localStorage.getItem("cockpit.signed") ? "Ricollega Google" : "Collega Google"}</button></div>` : "";
 const evOnDay = (e, d) => { const a = d.getTime(), b = addDays(d, 1).getTime(); return e.allDay ? e.s < b && e.e > a : e.s >= a && e.s < b; };
 
 const openDays = new Set();
@@ -1145,8 +1154,8 @@ document.addEventListener("click", e => {
   if (b.dataset.done) return toggleDone(b.dataset.done);
   if (b.dataset.edit) return openTask(b.dataset.edit);
   if (b.dataset.act === "retry" || b.dataset.act === "signin") {
-    if (Backend.signedIn() || !Backend.configured()) return load(true);
-    return Backend.connect().then(() => { toast("Google collegato"); return load(true); }).catch(e => { setSync(); toast(errMsg(e, C)); });
+    if ((Backend.signedIn() && !Backend.needsScopes()) || !Backend.configured()) return load(true);
+    return Backend.connect().then(() => { toast("Google collegato"); return load(true); }).catch(e => { setSync(); toast(errMsg(e, C)); load(true); });
   }
   if (b.dataset.act === "signout") { Backend.signOut(); events = []; errs.events = null; saveCache(); setSync(); render(); toast("Google scollegato: le attività restano su questo dispositivo"); return; }
   if (b.dataset.act === "groups") return openGroups();
