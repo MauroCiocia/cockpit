@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit · Guida passo passo</title>
+<meta name="theme-color" content="#141414">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--panel2:#292929;--line:#3d3d3d;--ink:#ededed;--mute:#a0a0a0;--acc:#db8a47;--warn:#e3b851;--bad:#d9574c;--info:#7fb0cc;--l1:#e7c474;--l2:#df8549;--l3:#be558a;--ring:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Red Hat Text",system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.15}
+a{color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+.logo svg{width:min(520px,100%);height:auto;display:block}
+.hero{display:grid;gap:18px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.hero p{margin:0;font-size:22px;max-width:46ch}
+.hero .big{font:800 30px/1.2 "Red Hat Display",sans-serif}
+.needh{font-size:28px;margin:30px 0 0}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0 10px}
+.card{background:var(--panel);border-radius:16px;padding:20px 22px}
+.card b{display:block;font:800 20px "Red Hat Display",sans-serif;margin-bottom:4px}
+.card .em{font-size:34px;line-height:1;display:block;margin-bottom:10px}
+.part{margin-top:64px}
+.part>header{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.part>header .tag{background:var(--acc);color:#141414;font:800 15px "Red Hat Display",sans-serif;padding:6px 14px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.part>header h2{font-size:34px}
+.part>p.lead{color:var(--mute);margin:0 0 26px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:center;background:var(--panel);border-radius:20px;padding:26px;margin-bottom:18px}
+.step .n{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#141414;display:grid;place-items:center;font:900 28px "Orbitron",sans-serif;margin-bottom:14px}
+.step h3{font-size:27px;margin-bottom:8px}
+.step p{margin:0 0 8px}
+.step .tip{color:var(--mute);font-size:17px}
+.btnlike{display:inline-block;background:var(--panel2);border:2px solid var(--ring);border-radius:10px;padding:0 10px;font-weight:700;white-space:nowrap}
+.pic{position:relative;border-radius:14px;overflow:hidden;background:#0c0c0c;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pic img{display:block;width:100%;height:auto}
+.ring{position:absolute;border:4px solid var(--ring);border-radius:14px;box-shadow:0 0 0 8px rgba(255,217,138,.25);animation:pulse 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(255,217,138,.06)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+.hand{position:absolute;font-size:40px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+/* illustrazioni delle schermate di Google e di Android */
+.mock{background:#3a3a3e;padding:28px;display:grid;place-items:center;min-height:300px}
+.gsheet{background:#fff;color:#202124;border-radius:12px;width:min(420px,100%);padding:26px 26px 20px;font:15px/1.45 "Red Hat Text",sans-serif;position:relative}
+.gsheet .gtop{font:700 14px "Red Hat Display",sans-serif;color:#5f6368;margin-bottom:14px}
+.gsheet h4{font:500 22px "Red Hat Display",sans-serif;margin:0 0 6px}
+.gsheet .sub{color:#5f6368;margin:0 0 16px}
+.acct{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;position:relative}
+.acct .av{width:36px;height:36px;border-radius:50%;background:#db8a47;color:#fff;display:grid;place-items:center;font-weight:700}
+.acct small{display:block;color:#5f6368}
+.acct.other{color:#5f6368}
+.acct.other .av{background:#e8eaed;color:#5f6368}
+.grow{display:flex;justify-content:space-between;gap:12px;margin-top:20px;align-items:center}
+.gbtn{border-radius:20px;padding:8px 18px;font-weight:700;font-size:14px;position:relative}
+.gbtn.fill{background:#1a73e8;color:#fff}
+.gbtn.flat{color:#1a73e8}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #e8eaed;position:relative}
+.chk i{flex:none;width:20px;height:20px;border-radius:4px;background:#1a73e8;display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px;margin-top:2px}
+.warnico{font-size:30px;margin-bottom:6px}
+.phone{width:250px;height:470px;border-radius:34px;background:#0b0b0b;border:3px solid #555;padding:12px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.phone .scr{width:100%;height:100%;border-radius:24px;overflow:hidden;position:relative;background:#141414}
+.phone .scr>img{width:100%;display:block}
+.bar{height:34px;position:relative;z-index:2;background:#2b2b2b;display:flex;align-items:center;gap:6px;padding:0 10px;color:#ccc;font-size:11px}
+.bar .url{flex:1;background:#3a3a3a;border-radius:12px;padding:3px 8px;white-space:nowrap;overflow:hidden}
+.bar .dots{font-size:18px;font-weight:700;color:#fff;position:relative;padding:0 4px}
+.menu{position:absolute;right:8px;top:38px;width:170px;background:#2f2f33;border-radius:12px;padding:6px 0;box-shadow:0 8px 20px rgba(0,0,0,.6);font-size:13px;color:#e8e8e8}
+.menu div{padding:8px 14px}
+.menu .hit{background:rgba(255,217,138,.16);outline:3px solid var(--ring);outline-offset:-3px;border-radius:8px;font-weight:700}
+.dim{position:absolute;inset:34px 0 0 0;background:rgba(0,0,0,.45)}
+.dialog{position:absolute;left:12px;right:12px;bottom:18px;background:#2f2f33;border-radius:18px;padding:16px;color:#e8e8e8;font-size:13px}
+.dialog .row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.dialog img{width:42px;height:42px;border-radius:10px}
+.dialog .btns{display:flex;justify-content:flex-end;gap:10px}
+.dialog .btns span{padding:7px 14px;border-radius:16px;font-weight:700}
+.dialog .btns .go{background:#a8c7fa;color:#062e6f;position:relative}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#3b3550,#1c2a3a);padding:46px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;align-content:start}
+.home .app{display:grid;justify-items:center;gap:5px;font-size:10px;color:#eee}
+.home .app i{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.18);display:block}
+.home .app img{width:44px;height:44px;border-radius:14px}
+.home .app.me{font-weight:700}
+.pcdlg{background:#2b2b2f;border-radius:12px;padding:20px;width:min(360px,100%);color:#eee;font-size:15px}
+.pcdlg .row{display:flex;gap:12px;align-items:center;margin:10px 0 18px}
+.pcdlg img{width:46px;height:46px;border-radius:10px}
+.pcdlg .btns{display:flex;justify-content:flex-end;gap:10px}
+.pcdlg .btns span{padding:7px 16px;border-radius:8px;font-weight:700;background:#3c3c41;position:relative}
+.pcdlg .btns .go{background:#7cacf8;color:#0b1f44}
+.hit2{outline:4px solid var(--ring);outline-offset:3px;box-shadow:0 0 0 10px rgba(255,217,138,.22);animation:pulse 1.6s ease-in-out infinite}
+.use{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.use .card{display:grid;gap:10px;align-content:start}
+.use .k{display:inline-block;white-space:nowrap;align-self:start;background:var(--acc);color:#141414;font-weight:800;border-radius:10px;padding:2px 12px;justify-self:start}
+.xmas{margin-top:56px;background:var(--panel);border-radius:24px;overflow:hidden;break-inside:avoid}
+.xmas svg{display:block;width:100%;height:auto}
+.faq details{background:var(--panel);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;font:700 20px "Red Hat Display",sans-serif}
+.faq p{margin:10px 0 0}
+footer{margin-top:60px;color:var(--mute);text-align:center;font-size:16px}
+@media(max-width:800px){.step{grid-template-columns:minmax(0,1fr);padding:20px}.part>header h2{font-size:28px}body{font-size:18px}.hero p{font-size:20px}}
+@media print{@page{size:A4;margin:12mm 0 8mm;background:#141414}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#141414}body{font-size:15px}.wrap{padding:0 12mm;max-width:none}.step,.card,.need,.faq details,.pic,.part>header{break-inside:avoid}.part{margin-top:0;break-before:page}.xmas{break-before:page;margin-top:0}.step{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;padding:18px;margin-bottom:12px}.step h3{font-size:22px}.ring,.hit2{animation:none}.faq details>*:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="hero">
+  <div class="logo"><svg viewBox="38 30 640 96" role="img" aria-label="COCKPIT">
+    <defs>
+      <linearGradient id="lgSun" x1="0" y1="36" x2="0" y2="123" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e7c474"/><stop offset=".45" stop-color="#df8549"/><stop offset="1" stop-color="#be558a"/></linearGradient>
+      <mask id="lgCuts" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="140"><rect width="700" height="140" fill="#fff"/><rect y="81" width="700" height="3" fill="#000"/><rect y="91" width="700" height="4" fill="#000"/><rect y="101.5" width="700" height="5.5" fill="#000"/><rect y="112.5" width="700" height="7" fill="#000"/></mask>
+    </defs>
+    <g mask="url(#lgCuts)"><text x="350" y="122" text-anchor="middle" fill="url(#lgSun)" transform="translate(21.5 0) skewX(-10)" style="font:900 120px 'Orbitron',sans-serif;letter-spacing:4px">COCKPIT</text></g>
+  </svg></div>
+  <p class="big">Weilaaa! Ho fatto un'app per me ma mi pare carina e voglio regalartela per Natale.</p>
+  <p>Si chiama <b>Cockpit</b>: in una sola schermata ti mostra le cose da fare e gli appuntamenti del tuo Google Calendar. Funziona sul computer e sul telefono (o anche su uno solo dei due), e i due restano sempre allineati.</p>
+  <p>Provala e se ti trovi bene dimmi cosa aggiungeresti o miglioreresti: chissà che non ne faccia un'app vera prima o poi.</p>
+  <p>Per installarla ci vogliono <b>5 minuti</b>. Ti ho preparato questa guida.</p>
+</section>
+
+<h2 class="needh">Che cosa ti serve</h2>
+<div class="need">
+  <div class="card"><span class="em">📧</span><b>Un account Google</b>Quello che usi per Gmail. Cockpit lo usa per mostrarti il tuo calendario.</div>
+  <div class="card"><span class="em">✋</span><b>Il mio via libera</b>Prima di iniziare, mandami il tuo indirizzo Gmail: devo aggiungerti io, altrimenti Google ti blocca. Anche se molto probabilmente, se stai leggendo questa guida, ti ho già aggiunto io. 'Sta menata succede perché non è ancora una vera verissima app…</div>
+  <div class="card"><span class="em">🌐</span><b>Chrome o Edge</b>Sul computer va bene uno dei due. Sul telefono Android usa Chrome. Hai un iPhone? Usa Safari: su iPhone non l'ho ancora provata, trovi le istruzioni in fondo, nella sezione Aiuto.</div>
+</div>
+
+<!-- ================= COMPUTER ================= -->
+<section class="part">
+  <header><span class="tag">Parte 1</span><h2>Sul computer</h2></header>
+  <p class="lead">Fai questi passaggi una volta sola.</p>
+
+  <div class="step">
+    <div><div class="n">1</div><h3>Apri Cockpit</h3>
+      <p>Apri <b>Chrome</b> o <b>Edge</b> e vai a questo indirizzo:</p>
+      <p><a href="https://maurociocia.github.io/cockpit/"><b>maurociocia.github.io/cockpit</b></a></p>
+      <p class="tip">Vedrai Cockpit vuoto, con una fascia rossa. È normale: ora lo colleghiamo.</p></div>
+    <div class="pic"><img src="guida/pc_collega.png" alt="Cockpit appena aperto, con la fascia rossa e il pulsante Collega Google evidenziato" width="1340" height="480"></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">2</div><h3>Premi «Collega Google»</h3>
+      <p>Lo trovi nella fascia rossa, dove vedi il cerchio giallo. C'è anche una scritta uguale sotto al logo: vanno bene tutti e due.</p></div>
+    <div class="pic"><img src="guida/pc_collega.png" alt="" width="1340" height="480"><span class="hand" style="left:64%;top:83%">👆</span></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">3</div><h3>Scegli il tuo account</h3>
+      <p>Si apre una finestra di Google. Tocca <b>il tuo indirizzo Gmail</b>.</p>
+      <p class="tip">Se non compare, scegli «Usa un altro account» e scrivi email e password.</p></div>
+    <div class="pic mock"><div class="gsheet">
+      <div class="gtop">Accedi con Google</div>
+      <h4>Scegli un account</h4><p class="sub">per continuare su Cockpit</p>
+      <div class="acct hit2"><span class="av">T</span><div>Il tuo nome<small>il.tuo.nome@gmail.com</small></div></div>
+      <div class="acct other"><span class="av">+</span><div>Usa un altro account</div></div>
+    </div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">4</div><h3>«App non verificata»? Premi «Continua»</h3>
+      <p>Google ti avvisa che l'app non è verificata. <b>Va bene così</b>: Cockpit l'ho fatta io per voi amici, non è l'app di un'azienda.</p>
+      <p>Premi <span class="btnlike">Continua</span>, non il pulsante blu.</p>
+      <p class="tip">Le parole sullo schermo potrebbero essere un po' diverse.</p></div>
+    <div class="pic mock"><div class="gsheet">
+      <div class="warnico">⚠️</div>
+      <h4>Google non ha verificato questa app</h4>
+      <p class="sub">L'app richiede l'accesso a informazioni sensibili nel tuo Account Google. Continua solo se conosci lo sviluppatore.</p>
+      <div class="grow"><span class="gbtn flat hit2">Continua</span><span class="gbtn fill">Torna indietro</span></div>
+    </div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">5</div><h3>Spunta le caselle e premi «Continua»</h3>
+      <p>Google ti chiede se Cockpit può usare il tuo <b>calendario</b> e una <b>piccola cartella nascosta</b> nel tuo Drive. In quella cartella Cockpit salva le tue attività, così le ritrovi anche sul telefono.</p>
+      <p><b>Spunta tutte le caselle</b> (oppure «Seleziona tutto») e premi <span class="btnlike">Continua</span>.</p>
+      <p class="tip">Cockpit non vede le tue email né gli altri file del tuo Drive.</p></div>
+    <div class="pic mock"><div class="gsheet">
+      <h4>Cockpit vuole accedere al tuo Account Google</h4>
+      <div class="chk hit2" style="border-top:0"><i>✓</i><div><b>Seleziona tutto</b></div></div>
+      <div class="chk"><i>✓</i><div>Vedere e modificare gli eventi dei tuoi calendari</div></div>
+      <div class="chk"><i>✓</i><div>Vedere, creare ed eliminare i dati di configurazione di Cockpit nel tuo Google Drive</div></div>
+      <div class="grow"><span class="gbtn flat">Annulla</span><span class="gbtn fill hit2">Continua</span></div>
+    </div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">6</div><h3>Fatto! Ecco il tuo Cockpit</h3>
+      <p>Sotto al logo ora vedi <b>il tuo indirizzo Gmail</b>, e nella settimana compaiono <b>i tuoi appuntamenti</b>.</p>
+      <p class="tip">Nell'immagine ci sono attività di esempio. Il tuo Cockpit all'inizio è vuoto: le attività le aggiungi tu.</p></div>
+    <div class="pic"><img src="guida/pc_collegato.png" alt="Cockpit collegato, con appuntamenti e attività di esempio" width="1340" height="900"><span class="ring" style="left:2.2%;top:12.5%;width:23.5%;height:4.5%"></span></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">7</div><h3>Mettilo tra le tue app</h3>
+      <p>Premi <span class="btnlike">Installa Cockpit</span> in alto a destra, poi <b>Installa</b> nella finestrella.</p>
+      <p>Da adesso trovi Cockpit tra i programmi, con la sua icona, come un'app vera.</p>
+      <p class="tip">Il pulsante non c'è? In Chrome cerca l'icona con il monitor e la freccia in fondo alla barra dell'indirizzo, oppure apri il menu <b>⋮</b> → <b>Trasmetti, salva e condividi</b> → <b>Installa pagina come app</b>.</p></div>
+    <div style="display:grid;gap:14px">
+      <div class="pic"><img src="guida/pc_installa.png" alt="Il pulsante Installa Cockpit evidenziato" width="1340" height="300"></div>
+      <div class="pic mock" style="min-height:0"><div class="pcdlg"><b>Installare l'app?</b><div class="row"><img src="icons/icon-192.png" alt=""><div><b>COCKPIT</b><br><small>maurociocia.github.io</small></div></div><div class="btns"><span>Annulla</span><span class="go hit2">Installa</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TELEFONO ================= -->
+<section class="part">
+  <header><span class="tag">Parte 2</span><h2>Sul telefono Android</h2></header>
+  <p class="lead">Così vedi e aggiungi le stesse cose anche fuori casa.</p>
+
+  <div class="step">
+    <div><div class="n">8</div><h3>Apri Cockpit in Chrome</h3>
+      <p>Sul telefono apri <b>Chrome</b> e vai a <b>maurociocia.github.io/cockpit</b>.</p>
+      <p>Poi premi <span class="btnlike">Collega Google</span> e ripeti i passaggi <b>3, 4 e 5</b>, come sul computer. Usa <b>lo stesso account Google</b>.</p></div>
+    <div style="display:grid;place-items:center"><div class="phone"><div class="scr"><div class="bar"><span class="url">maurociocia.github.io/cockpit</span><span class="dots">⋮</span></div><img src="guida/tel_collega.png" alt="Cockpit sul telefono con il pulsante Collega Google evidenziato" style="margin-top:-72px"></div></div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">9</div><h3>Tocca i tre puntini ⋮ e poi «Installa app»</h3>
+      <p>I tre puntini sono in alto a destra in Chrome. Nel menu tocca <b>Installa app</b>, poi conferma con <b>Installa</b>.</p>
+      <p class="tip">Su alcuni telefoni la voce si chiama «Aggiungi a schermata Home».</p></div>
+    <div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap">
+      <div class="phone"><div class="scr"><div class="bar"><span class="url">maurociocia.github.io/cockpit</span><span class="dots hit2" style="border-radius:6px">⋮</span></div><img src="guida/tel_collegato.png" alt=""><div class="dim"></div>
+        <div class="menu"><div>Nuova scheda</div><div>Cronologia</div><div>Download</div><div>Preferiti</div><div class="hit">Installa app</div><div>Condividi…</div><div>Impostazioni</div></div></div></div>
+      <div class="phone"><div class="scr"><div class="bar"><span class="url">maurociocia.github.io/cockpit</span><span class="dots">⋮</span></div><img src="guida/tel_collegato.png" alt=""><div class="dim"></div>
+        <div class="dialog"><div class="row"><img src="icons/icon-192.png" alt=""><div><b>Installare l'app?</b><br>COCKPIT</div></div><div class="btns"><span>Annulla</span><span class="go hit2">Installa</span></div></div></div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div><div class="n">10</div><h3>Trovi Cockpit sulla schermata Home</h3>
+      <p>Ecco l'icona con la <b>C arancione</b>. Toccala e Cockpit si apre a tutto schermo, come le altre app.</p>
+      <p>Quello che aggiungi sul telefono compare anche sul computer, e viceversa.</p></div>
+    <div style="display:grid;place-items:center"><div class="phone"><div class="scr"><div class="home">
+      <div class="app"><i></i>Telefono</div><div class="app"><i></i>Messaggi</div><div class="app"><i></i>Foto</div><div class="app"><i></i>Meteo</div>
+      <div class="app"><i></i>Mappe</div><div class="app me"><img class="hit2" src="icons/icon-192.png" alt="">Cockpit</div><div class="app"><i></i>Musica</div><div class="app"><i></i>Note</div>
+    </div></div></div></div>
+  </div>
+</section>
+
+<!-- ================= USO ================= -->
+<section class="part">
+  <header><span class="tag">Parte 3</span><h2>Come si usa</h2></header>
+  <p class="lead">Le cose principali, in 30 secondi.</p>
+  <div class="pic" style="margin-bottom:16px"><img src="guida/pc_aggiungi.png" alt="I pulsanti + Attività e + Appuntamento evidenziati" width="1340" height="300"></div>
+  <div class="use">
+    <div class="card"><span class="k">+ Attività</span>Aggiungi una cosa da fare. Scegli un'area (Casa, Lavoro…), una priorità e, se vuoi, una scadenza.</div>
+    <div class="card"><span class="k">+ Appuntamento</span>Aggiungi un impegno al tuo Google Calendar, anche con un promemoria.</div>
+    <div class="card"><span class="k">☐ Casella</span>Tocca la casella accanto a un'attività per segnarla come fatta. Se sbagli, premi «Annulla».</div>
+    <div class="card"><span class="k">Tema</span>Cambia i colori dal menu «Tema». Con «Personalizza» scegli cosa vedere e in che ordine.</div>
+  </div>
+</section>
+
+<!-- ================= PROBLEMI ================= -->
+<section class="part faq">
+  <header><span class="tag">Aiuto</span><h2>Se qualcosa non va</h2></header>
+  <details><summary>Google dice «Accesso bloccato» o «non ha completato la procedura di verifica»</summary><p>Vuol dire che non ti ho ancora aggiunto o che ho sbagliato a scrivere il tuo indirizzo. Mandami (o rimandami) il tuo indirizzo Gmail e riprova quando ti dico che è fatto.</p></details>
+  <details><summary>Ogni tanto compare «Ricollega Google»</summary><p>È normale: per sicurezza Google chiede di ricollegarsi dopo circa un'ora. Tocca <b>Ricollega Google</b> e in un attimo è tutto a posto. Le tue attività non si perdono.</p></details>
+  <details><summary>Sul telefono non vedo quello che ho aggiunto sul computer</summary><p>Controlla che sotto al logo ci sia <b>lo stesso indirizzo Gmail</b> su tutti e due. Poi premi <b>Aggiorna</b>.</p></details>
+  <details><summary>Hai trovato un problema o hai un'idea?</summary><p>Scrivimi! Sei un betatester: ogni segnalazione mi aiuta a migliorare Cockpit. Gli aggiornamenti ti arrivano da soli, senza reinstallare niente.</p></details>
+  <details><summary>Ho un iPhone</summary><p>Apri il link in <b>Safari</b>, tocca il pulsante Condividi (il quadrato con la freccia in su) e scegli <b>Aggiungi alla schermata Home</b>. Su iPhone non è ancora stato provato: se qualcosa non funziona, dimmelo.</p></details>
+  <details><summary>Le mie attività sono al sicuro?</summary><p>Sì. Stanno sul tuo dispositivo e in una cartella nascosta del <b>tuo</b> Google Drive. Io non le vedo, e nessun altro può vederle.</p></details>
+</section>
+
+<section class="xmas" aria-label="Buone feste cari amici/betatester">
+<svg viewBox="0 0 800 470" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="xSun" x1="0" y1="124" x2="0" y2="326" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e7c474"/><stop offset=".5" stop-color="#df8549"/><stop offset="1" stop-color="#be558a"/></linearGradient>
+    <linearGradient id="xTxt" x1="0" y1="372" x2="0" y2="412" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e7c474"/><stop offset=".5" stop-color="#df8549"/><stop offset="1" stop-color="#be558a"/></linearGradient>
+    <linearGradient id="xFloor" x1="0" y1="330" x2="0" y2="470" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#be558a" stop-opacity=".55"/><stop offset="1" stop-color="#be558a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="xCeil" x1="0" y1="64" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#be558a" stop-opacity=".45"/><stop offset="1" stop-color="#be558a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="xGlow" cx="400" cy="92" r="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e7c474" stop-opacity=".35"/><stop offset="1" stop-color="#e7c474" stop-opacity="0"/></radialGradient>
+    <mask id="xCuts" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="470"><rect width="800" height="470" fill="#fff"/>
+      <rect y="228" width="800" height="3" fill="#000"/><rect y="256" width="800" height="4" fill="#000"/><rect y="282" width="800" height="5" fill="#000"/><rect y="305" width="800" height="7" fill="#000"/></mask>
+    <mask id="xTCuts" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="470"><rect width="800" height="470" fill="#fff"/>
+      <rect y="391" width="800" height="1.5" fill="#000"/><rect y="397" width="800" height="2" fill="#000"/><rect y="403" width="800" height="2.5" fill="#000"/></mask>
+  </defs>
+  <!-- soffitto e pavimento a griglia -->
+  <g stroke="url(#xCeil)" stroke-width="1.5" fill="none">
+    <path d="M0 64H800M0 54H800M0 40H800M0 20H800"/>
+    <path d="M400 64L400 0M400 64L330 0M400 64L470 0M400 64L250 0M400 64L550 0M400 64L150 0M400 64L650 0M400 64L20 0M400 64L780 0M400 64L-200 20M400 64L1000 20"/>
+  </g>
+  <g stroke="url(#xFloor)" stroke-width="1.5" fill="none">
+    <path d="M0 330H800M0 342H800M0 358H800M0 380H800M0 410H800M0 450H800"/>
+    <path d="M400 330L400 470M400 330L310 470M400 330L490 470M400 330L210 470M400 330L590 470M400 330L100 470M400 330L700 470M400 330L-20 470M400 330L820 470"/>
+  </g>
+  <!-- albero: un triangolo isoscele a fasce, come il logo -->
+  <circle cx="400" cy="92" r="110" fill="url(#xGlow)"/>
+  <g mask="url(#xCuts)"><path d="M400 124 L520 326 L280 326 Z" fill="url(#xSun)"/></g>
+  <rect x="388" y="326" width="24" height="14" fill="#be558a"/>
+  <!-- stella, centrata sulla punta e staccata -->
+  <path d="M400 72 L406 86 L420 92 L406 98 L400 112 L394 98 L380 92 L394 86 Z" fill="#e7c474"/>
+  <!-- fiocchi di neve -->
+  <g stroke="#a0a0a0" stroke-width="2" stroke-linecap="round" opacity=".8">
+    <path d="M140 100v16M132 108h16M134 102l12 12M146 102l-12 12"/><path d="M660 130v14M653 137h14M655 132l10 10M665 132l-10 10"/>
+    <path d="M230 190v10M225 195h10"/><path d="M590 210v10M585 215h10"/><path d="M110 250v12M104 256h12"/><path d="M700 90v12M694 96h12"/>
+    <path d="M540 110v10M535 115h10"/><path d="M270 110v10M265 115h10"/>
+  </g>
+  <g fill="#e7c474" opacity=".7"><circle cx="190" cy="150" r="2"/><circle cx="620" cy="180" r="2"/><circle cx="330" cy="160" r="2"/><circle cx="560" cy="270" r="2"/><circle cx="240" cy="280" r="2"/><circle cx="740" cy="230" r="2"/><circle cx="60" cy="170" r="2"/></g>
+  <!-- scritta -->
+  <g mask="url(#xTCuts)" stroke="#1f1f1f" stroke-width="8" stroke-linejoin="round" style="paint-order:stroke"><text x="400" y="408" text-anchor="middle" fill="url(#xTxt)" transform="skewX(-10) translate(70 0)" style="font:900 44px 'Orbitron',sans-serif;letter-spacing:2px">BUONE FESTE</text></g>
+  <g stroke="#1f1f1f" stroke-width="8" stroke-linejoin="round" style="paint-order:stroke"><text x="400" y="450" text-anchor="middle" fill="#e7c474" transform="skewX(-10) translate(78 0)" style="font:900 27px 'Orbitron',sans-serif;letter-spacing:1px">CARI AMICI/BETATESTER</text></g>
+</svg>
+</section>
+</div>
+</body>
+</html>
